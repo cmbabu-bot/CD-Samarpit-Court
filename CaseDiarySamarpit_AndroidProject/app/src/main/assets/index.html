@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="theme-color" content="#0f2557">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="केस डायरी समर्पण पत्र">
+  <title>केस डायरी समर्पण पत्र — AI Auto Fill (Full Editable)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f2557'/%3E%3Cpath d='M18 12h20l10 10v30a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3Cpath d='M38 12v10h10' fill='%23cbd5e1'/%3E%3Crect x='20' y='28' width='22' height='3.5' rx='1.5' fill='%231e3a8a'/%3E%3Crect x='20' y='36' width='22' height='3.5' rx='1.5' fill='%231e3a8a'/%3E%3Crect x='20' y='44' width='14' height='3.5' rx='1.5' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --navy-950: #0b193d;
+      --navy-900: #0f2557;
+      --navy-800: #1e3a8a;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --amber-500: #f59e0b;
+      --emerald-600: #059669;
+      --blue-600: #2563eb;
+      --rose-600: #e11d48;
+      --bg: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--slate-900);
+      font-family: 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      overflow-x: hidden;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    @media (min-width: 960px) {
+      .app-shell {
+        flex-direction: row;
+      }
+    }
+
+    /* Mobile Top Bar */
+    .mobile-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+      color: #ffffff;
+      padding: 10px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 3px 12px rgba(11, 25, 61, 0.25);
+    }
+
+    @media (min-width: 960px) {
+      .mobile-topbar {
+        display: none;
+      }
+    }
+
+    .mobile-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-bar-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .top-mini-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .top-mini-btn.accent {
+      background: var(--amber-500);
+      border-color: var(--amber-500);
+      color: #0f172a;
+    }
+
+    /* Sidebar / Toolkit */
+    .sidebar {
+      background: var(--slate-800);
+      color: #ffffff;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .sidebar.mobile-collapsed {
+      display: none;
+    }
+
+    @media (min-width: 960px) {
+      .sidebar,
+      .sidebar.mobile-collapsed {
+        display: flex;
+        width: 330px;
+        min-height: 100vh;
+        position: sticky;
+        top: 0;
+        max-height: 100vh;
+        overflow-y: auto;
+        box-shadow: 4px 0 18px rgba(15, 23, 42, 0.18);
+      }
+    }
+
+    .brand-head {
+      border-bottom: 1px solid var(--slate-600);
+      padding-bottom: 10px;
+    }
+
+    .brand-head h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-head p {
+      margin: 3px 0 0;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+    }
+
+    .tool-card {
+      background: #273449;
+      border: 1px solid #3b4a63;
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+
+    .tool-card.ai-card {
+      background: linear-gradient(160deg, #1e1b4b 0%, #312e81 100%);
+      border-color: #4f46e5;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .t-amber { color: #fbbf24; }
+    .t-sky { color: #38bdf8; }
+    .t-fuchsia { color: #f0abfc; }
+    .t-teal { color: #5eead4; }
+
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      margin: 6px 0 3px;
+      font-weight: 600;
+    }
+
+    .dark-input, .dark-select {
+      width: 100%;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 8px 9px;
+      font-size: 0.78rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .dark-input:focus, .dark-select:focus {
+      border-color: #fbbf24;
+    }
+
+    .key-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+
+    .mini-btn {
+      border: 1px solid #475569;
+      background: #334155;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 0 9px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { filter: brightness(1.07); }
+
+    .btn-slate { background: #475569; color: #ffffff; }
+    .btn-teal { background: #0d9488; color: #ffffff; }
+    .btn-blue { background: #2563eb; color: #ffffff; }
+    .btn-red { background: #dc2626; color: #ffffff; }
+    .btn-amber { background: #f59e0b; color: #0f172a; }
+
+    .upload-tri-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .upload-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 5px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px dashed rgba(196, 181, 253, 0.7);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .upload-tile:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .upload-tile span.ico {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .api-status {
+      font-size: 0.7rem;
+      margin: 6px 0 0;
+      font-weight: 600;
+    }
+
+    .api-status.ok { color: #34d399; }
+    .api-status.warn { color: #fda4af; }
+
+    /* Saved Projects */
+    .projects-list {
+      max-height: 135px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .proj-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.75rem;
+    }
+
+    .proj-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+      color: #e2e8f0;
+    }
+
+    .proj-name:hover { color: #5eead4; }
+
+    .proj-del {
+      border: none;
+      background: transparent;
+      color: #fb7185;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0 4px;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .action-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: auto;
+    }
+
+    .edit-banner {
+      width: 100%;
+      max-width: 794px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: #334155;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .edit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #047857;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+    }
+
+    .fmt-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .fmt-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .fmt-btn:hover {
+      background: #e2e8f0;
+    }
+
+    /* A4 Page Preview */
+    .a4-scroll-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      padding-bottom: 24px;
+    }
+
+    .a4-page {
+      width: 794px;
+      min-width: 794px;
+      min-height: 1123px;
+      height: auto;
+      background: #ffffff;
+      padding: 60px 60px 60px 120px;
+      box-sizing: border-box;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+      border-radius: 4px;
+      position: relative;
+      color: #000000;
+      font-size: 17px;
+      line-height: 1.85;
+      outline: none;
+    }
+
+    .a4-page:focus {
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28), 0 10px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    .addr-block {
+      margin-bottom: 18px;
+    }
+
+    .addr-court {
+      font-weight: 700;
+      margin-left: 36px;
+      margin-top: 4px;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .salutation {
+      margin-bottom: 16px;
+    }
+
+    .body-para {
+      margin-bottom: 28px;
+      text-align: justify;
+      text-justify: inter-word;
+      text-indent: 4rem;
+    }
+
+    .closing-para {
+      margin-bottom: 64px;
+      text-align: justify;
+      text-indent: 4rem;
+    }
+
+    .sig-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 56px;
+    }
+
+    .sig-box {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 210px;
+    }
+
+    .sig-title {
+      margin-bottom: 48px;
+      font-weight: 700;
+    }
+
+    .editable-inline {
+      display: inline;
+      border-bottom: 1px dashed #94a3b8;
+      color: #1e3a8a;
+      font-weight: 600;
+      padding: 0 2px;
+      outline: none;
+    }
+
+    .editable-inline.red-accent {
+      color: #dc2626;
+    }
+
+    .editable-inline:empty::before {
+      content: attr(data-ph);
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    /* Strict A4 Print Styles */
+    @page {
+      size: A4 portrait;
+      margin: 0 !important;
+    }
+
+    @media print {
+      body, html {
+        background: #ffffff !important;
+      }
+      .no-print, .sidebar, .mobile-topbar, .edit-banner, .modal-backdrop, .loading-overlay, .toast {
+        display: none !important;
+      }
+      .workspace, .a4-scroll-wrap {
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+      .a4-page {
+        width: 794px !important;
+        min-width: 794px !important;
+        min-height: 1123px !important;
+        margin: 0 !important;
+        padding: 60px 60px 60px 100px !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .editable-inline {
+        border-bottom: none !important;
+        color: #000000 !important;
+        padding: 0 !important;
+      }
+      .editable-inline:empty::before {
+        content: "" !important;
+      }
+    }
+
+    /* Loading Overlay */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .loading-overlay.open {
+      display: flex;
+    }
+
+    .loader-ring {
+      width: 52px;
+      height: 52px;
+      border: 4px solid rgba(52, 211, 153, 0.3);
+      border-top-color: #10b981;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin-bottom: 14px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      color: #0f172a;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 15px;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--navy-900);
+    }
+
+    .modal-close {
+      border: none;
+      background: #f1f5f9;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .light-input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .light-input:focus {
+      border-color: var(--blue-600);
+    }
+
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-m-sec {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-m-pri {
+      border: none;
+      background: var(--navy-900);
+      color: #ffffff;
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-m-danger {
+      border: none;
+      background: #dc2626;
+      color: #ffffff;
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .guide-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      color: #334155;
+    }
+
+    .guide-box h4 {
+      margin: 0 0 5px;
+      color: var(--navy-900);
+      font-size: 0.88rem;
+    }
+
+    .guide-box ol {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .guide-box li { margin-bottom: 4px; }
+
+    .hidden-input {
+      display: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 250;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-overlay no-print" id="loadingOverlay">
+    <div class="loader-ring"></div>
+    <div id="loadingText" style="font-size:1.02rem; font-weight:700;">AI दस्तावेज़ स्कैन कर रहा है...</div>
+    <div style="font-size:0.8rem; color:#a7f3d0; margin-top:6px;">कृपया प्रतीक्षा करें...</div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Mobile Top Bar -->
+    <header class="mobile-topbar no-print">
+      <h1 class="mobile-title">📄 केस डायरी समर्पण पत्र</h1>
+      <div class="mobile-bar-btns">
+        <button type="button" class="top-mini-btn accent" id="toggleToolkitBtn">🛠️ टूलकिट</button>
+        <button type="button" class="top-mini-btn" id="mobilePrintBtn">🖨️ प्रिंट</button>
+      </div>
+    </header>
+
+    <!-- Sidebar Toolkit -->
+    <aside class="sidebar no-print" id="sidebarPanel">
+      <div class="brand-head">
+        <h1>🛠️ स्मार्ट टूलकिट</h1>
+        <p>न्यायालय आवेदन — केस डायरी समर्पण (Full Editable)</p>
+      </div>
+
+      <!-- Gemini API Key & Model -->
+      <div class="tool-card">
+        <div class="card-title t-amber">
+          <span>🔑 Gemini AI सेटिंग्स</span>
+          <span style="font-size:0.68rem; color:#cbd5e1;">3.5 Flash Lite+</span>
+        </div>
+
+        <label class="field-label" for="geminiApiKey">Gemini API Key</label>
+        <div class="key-row">
+          <input type="password" id="geminiApiKey" class="dark-input" placeholder="AIzaSy... API Key डालें" autocomplete="off">
+          <button type="button" class="mini-btn" id="toggleKeyBtn">दिखाएँ</button>
+        </div>
+
+        <label class="field-label" for="geminiModel">AI मॉडल चुनें (3.5 Flash Lite व ऊपर)</label>
+        <select id="geminiModel" class="dark-select">
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite (डिफ़ॉल्ट)</option>
+          <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+          <option value="gemini-3.5-pro">Gemini 3.5 Pro</option>
+          <option value="gemini-3.0-flash">Gemini 3.0 Flash</option>
+          <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+          <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+          <option value="custom">अन्य / नया मॉडल ID लिखें...</option>
+        </select>
+
+        <div id="customModelWrap" style="display:none; margin-top:6px;">
+          <input type="text" id="customModelInput" class="dark-input" placeholder="जैसे: gemini-3.5-flash-lite">
+        </div>
+
+        <button type="button" class="btn btn-slate" id="btnSaveApi" style="margin-top:8px;">💾 API Key व मॉडल सेव करें</button>
+        <p id="apiStatusText" class="api-status warn">⚠️ AI स्कैन के लिए API Key आवश्यक है</p>
+      </div>
+
+      <!-- AI Smart Fill: Camera / Photo / PDF -->
+      <div class="tool-card ai-card">
+        <div class="card-title t-fuchsia">
+          <span>🤖 AI स्मार्ट फिल (कैमरा / फोटो / PDF)</span>
+        </div>
+        <p style="margin:0; font-size:0.73rem; color:#e0e7ff; line-height:1.4;">
+          हाथ से लिखी या स्कैन की गई केस डायरी / FIR की फोटो खींचें या PDF अपलोड करें — AI सभी विवरण अपने-आप भर देगा।
+        </p>
+
+        <div class="upload-tri-grid">
+          <label class="upload-tile" for="aiCameraInput">
+            <span class="ico">📷</span>
+            <span>कैमरा</span>
+          </label>
+          <label class="upload-tile" for="aiPhotoInput">
+            <span class="ico">🖼️</span>
+            <span>फोटो</span>
+          </label>
+          <label class="upload-tile" for="aiPdfInput">
+            <span class="ico">📄</span>
+            <span>PDF/TXT</span>
+          </label>
+        </div>
+
+        <input type="file" id="aiCameraInput" class="hidden-input" accept="image/*" capture="environment">
+        <input type="file" id="aiPhotoInput" class="hidden-input" accept="image/*">
+        <input type="file" id="aiPdfInput" class="hidden-input" accept=".pdf,.txt,application/pdf,text/plain">
+      </div>
+
+      <!-- IO Selection -->
+      <div class="tool-card">
+        <div class="card-title t-sky"><span>👮 अनुसंधानकर्ता (IO) चुनें</span></div>
+        <select id="ioSelect" class="dark-select">
+          <option value="PSI|Chandrababu Mehta">PSI Chandrababu Mehta</option>
+          <option value="PSI|Samir Singh">PSI Samir Singh</option>
+          <option value="Inspector|Surendra Sir">Inspector Surendra Sir</option>
+          <option value="|">Custom (पेज पर सीधे एडिट करें)</option>
+        </select>
+      </div>
+
+      <!-- Projects & Actions -->
+      <div class="tool-card">
+        <div class="card-title t-teal"><span>📂 सहेजे गए प्रोजेक्ट्स</span></div>
+        <div id="savedProjectsContainer" class="projects-list">
+          <div style="font-size:0.72rem; color:#94a3b8; text-align:center; padding:8px 0;">कोई प्रोजेक्ट सेव नहीं है</div>
+        </div>
+      </div>
+
+      <div class="action-stack">
+        <button type="button" class="btn btn-teal" id="btnSaveProject">💾 नया प्रोजेक्ट सहेजें</button>
+        <div class="action-row-2">
+          <button type="button" class="btn btn-blue" id="btnPrint">🖨️ प्रिंट / PDF</button>
+          <button type="button" class="btn btn-amber" id="btnInstallGuide">📱 APK गाइड</button>
+        </div>
+        <button type="button" class="btn btn-red" id="btnClearForm">🗑️ फॉर्म रीसेट करें</button>
+      </div>
+    </aside>
+
+    <!-- Main Editable A4 Document Area -->
+    <main class="workspace">
+      <div class="edit-banner no-print">
+        <span class="edit-badge">✏️ पूरा पेज एडिटेबल है — कहीं भी क्लिक करके लिखें</span>
+        <div class="fmt-bar">
+          <button type="button" class="fmt-btn" data-cmd="bold" title="Bold"><b>B</b></button>
+          <button type="button" class="fmt-btn" data-cmd="italic" title="Italic"><i>I</i></button>
+          <button type="button" class="fmt-btn" data-cmd="underline" title="Underline"><u>U</u></button>
+          <button type="button" class="fmt-btn" id="btnFontDec" title="फ़ॉन्ट छोटा करें">A-</button>
+          <button type="button" class="fmt-btn" id="btnFontInc" title="फ़ॉन्ट बड़ा करें">A+</button>
+        </div>
+      </div>
+
+      <div class="a4-scroll-wrap">
+        <!-- ENTIRE A4 PAGE IS CONTENTEDITABLE -->
+        <div class="a4-page" id="applicationForm" contenteditable="true" spellcheck="false" aria-label="केस डायरी समर्पण पत्र संपादक"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Save Project Modal -->
+  <div class="modal-backdrop no-print" id="saveModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>💾 प्रोजेक्ट सहेजें</h2>
+        <button type="button" class="modal-close" id="closeSaveModal">&times;</button>
+      </div>
+      <label for="projectNameInput" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px;">प्रोजेक्ट का नाम दर्ज करें:</label>
+      <input type="text" id="projectNameInput" class="light-input" placeholder="जैसे: कांड सं-342 (30/11/2026)">
+      <div class="modal-foot">
+        <button type="button" class="btn-m-sec" id="cancelSaveBtn">रद्द करें</button>
+        <button type="button" class="btn-m-pri" id="confirmSaveBtn">सहेजें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Reset / Delete Modal -->
+  <div class="modal-backdrop no-print" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="confirmTitle">पुष्टि करें</h2>
+        <button type="button" class="modal-close" id="closeConfirmModal">&times;</button>
+      </div>
+      <p id="confirmMsg" style="margin:0; font-size:0.86rem; color:#334155;"></p>
+      <div class="modal-foot">
+        <button type="button" class="btn-m-sec" id="cancelConfirmBtn">रद्द करें</button>
+        <button type="button" class="btn-m-danger" id="okConfirmBtn">हाँ, आगे बढ़ें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install / APK Guide Modal -->
+  <div class="modal-backdrop no-print" id="guideModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>📱 मोबाइल इंस्टॉल व APK गाइड</h2>
+        <button type="button" class="modal-close" id="closeGuideModal">&times;</button>
+      </div>
+      <div class="guide-box">
+        <h4>तरीका 1: तुरंत मोबाइल में ऐप की तरह जोड़ें</h4>
+        <ol>
+          <li>इस <b>case_diary_samarpit_app.html</b> को Android Chrome में खोलें।</li>
+          <li>ऊपर दाएँ कोने में <b>⋮ (तीन डॉट) &rarr; Add to Home screen</b> चुनें।</li>
+        </ol>
+      </div>
+      <div class="guide-box">
+        <h4>तरीका 2: Android Studio से .APK बनाएँ</h4>
+        <ol>
+          <li>साथ दी गई <b>CaseDiarySamarpit_AndroidAPK_Project.zip</b> को Unzip करें।</li>
+          <li>Android Studio में खोलें और <b>Build &rarr; Build APK(s)</b> चलाएँ।</li>
+          <li>इसमें कैमरा, फोटो, PDF अपलोड और प्रिंट (Save as PDF) पहले से सेट हैं।</li>
+        </ol>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-m-pri" id="okGuideBtn">समझ गया</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast no-print" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_API_KEY = 'vardipat_bnss_key';
+      const STORAGE_MODEL_KEY = 'vardipat_cd_model_v1';
+      const STORAGE_PROJECTS_KEY = 'vardipat_multi_projects_v2';
+      const STORAGE_DRAFT_KEY = 'vardipat_cd_autosave_v1';
+
+      const applicationForm = document.getElementById('applicationForm');
+      const apiKeyInput = document.getElementById('geminiApiKey');
+      const toggleKeyBtn = document.getElementById('toggleKeyBtn');
+      const geminiModelSelect = document.getElementById('geminiModel');
+      const customModelWrap = document.getElementById('customModelWrap');
+      const customModelInput = document.getElementById('customModelInput');
+      const apiStatusText = document.getElementById('apiStatusText');
+      const ioSelect = document.getElementById('ioSelect');
+      const loadingOverlay = document.getElementById('loadingOverlay');
+      const loadingText = document.getElementById('loadingText');
+      const sidebarPanel = document.getElementById('sidebarPanel');
+
+      let currentFontSize = 17;
+      let pendingConfirmAction = null;
+
+      function getTodayFormatted() {
+        const d = new Date();
+        return String(d.getDate()).padStart(2, '0') + '/' +
+               String(d.getMonth() + 1).padStart(2, '0') + '/' +
+               d.getFullYear();
+      }
+
+      function buildDefaultTemplateHtml() {
+        const ioVal = ioSelect.value || 'PSI|Chandrababu Mehta';
+        const parts = ioVal.split('|');
+        const rank = parts[0] || 'PSI';
+        const name = parts[1] || 'Chandrababu Mehta';
+        const today = getTodayFormatted();
+
+        return `
+          <div class="addr-block">
+            सेवा में,<br>
+            <div class="addr-court">
+              अपर मुख्य न्यायिक दण्डाधिकारी महोदय,<br>
+              मोहनियां, कैमूर।
+            </div>
+          </div>
+
+          <div class="salutation">महोदय,</div>
+
+          <div class="body-para">
+            मोहनियां थाना कांड संख्या- <span id="f_kand" class="editable-inline" data-ph="..."></span> / <span id="f_year" class="editable-inline" data-ph="..."></span> दिनांक <span id="f_date" class="editable-inline" data-ph="..."></span> धारा- <span id="f_dhara" class="editable-inline" data-ph="..."></span> बी०एन०एस० की मूल कांड दैनिकी संख्या- <span id="f_cd_from" class="editable-inline" data-ph="..."></span> से <span id="f_cd_to" class="editable-inline" data-ph="..."></span> तक की मूल प्रति (कुल <span id="f_total_pages" class="editable-inline red-accent" data-ph="..."></span> पेज, पेज संख्या <span id="f_page_from" class="editable-inline" data-ph="..."></span> से <span id="f_page_to" class="editable-inline" data-ph="..."></span> तक), आरोप पत्र/अंतिम प्रतिवेदन संख्या <span id="f_chargesheet_no" class="editable-inline" data-ph="..."></span> दिनांक <span id="f_chargesheet_date" class="editable-inline" data-ph="..."></span> के साथ संलग्न कर माननीय न्यायालय में समर्पित करता हूँ।
+          </div>
+
+          <div class="closing-para">
+            अतः श्रीमान की सेवा में सादर सूचनार्थ ।
+          </div>
+
+          <div class="sig-wrap">
+            <div class="sig-box">
+              <div class="sig-title">विश्वासभाजन</div>
+              <div style="margin-bottom:4px;">
+                <span id="f_officer_rank" class="editable-inline" data-ph="पद">${rank}</span>
+                <span id="f_officer_name" class="editable-inline" data-ph="(नाम)" style="font-weight:700;">${name}</span>
+              </div>
+              <div style="margin-bottom:8px;">
+                <span id="f_officer_ps" class="editable-inline" data-ph="थाना">थाना – मोहनियां</span>
+              </div>
+              <div>
+                <strong>दिनांक :</strong> <span id="f_bottom_date" class="editable-inline" data-ph="दिनांक">${today}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function toggleOverlay(show, text) {
+        if (text) loadingText.textContent = text;
+        loadingOverlay.classList.toggle('open', Boolean(show));
+      }
+
+      function getSelectedModelId() {
+        if (geminiModelSelect.value === 'custom') {
+          return customModelInput.value.trim() || 'gemini-3.5-flash-lite';
+        }
+        return geminiModelSelect.value;
+      }
+
+      function updateApiStatus(isSaved) {
+        if (isSaved) {
+          apiStatusText.textContent = '✅ AI Ready (' + getSelectedModelId() + ')';
+          apiStatusText.className = 'api-status ok';
+        } else {
+          apiStatusText.textContent = '⚠️ AI स्कैन के लिए API Key आवश्यक है';
+          apiStatusText.className = 'api-status warn';
+        }
+      }
+
+      function saveAutoDraft() {
+        try {
+          localStorage.setItem(STORAGE_DRAFT_KEY, applicationForm.innerHTML);
+        } catch (e) {}
+      }
+
+      function calculateTotalPages() {
+        const fromEl = document.getElementById('f_page_from');
+        const toEl = document.getElementById('f_page_to');
+        const totalEl = document.getElementById('f_total_pages');
+        if (!fromEl || !toEl || !totalEl) return;
+        const fromVal = parseInt(fromEl.textContent.trim(), 10);
+        const toVal = parseInt(toEl.textContent.trim(), 10);
+        if (!isNaN(fromVal) && !isNaN(toVal) && toVal >= fromVal) {
+          totalEl.textContent = String(toVal - fromVal + 1);
+        }
+      }
+
+      // Live page count + auto draft save when user edits anywhere on the page
+      applicationForm.addEventListener('input', function () {
+        calculateTotalPages();
+        saveAutoDraft();
+      });
+
+      // Restore saved draft or load default template
+      try {
+        const savedDraft = localStorage.getItem(STORAGE_DRAFT_KEY);
+        if (savedDraft && savedDraft.trim().length > 30) {
+          applicationForm.innerHTML = savedDraft;
+        } else {
+          applicationForm.innerHTML = buildDefaultTemplateHtml();
+        }
+      } catch (e) {
+        applicationForm.innerHTML = buildDefaultTemplateHtml();
+      }
+
+      // Restore API key & model
+      try {
+        const savedKey = localStorage.getItem(STORAGE_API_KEY);
+        if (savedKey) apiKeyInput.value = savedKey;
+        const savedModel = localStorage.getItem(STORAGE_MODEL_KEY);
+        if (savedModel) {
+          const hasOpt = Array.from(geminiModelSelect.options).some(o => o.value === savedModel);
+          if (hasOpt) {
+            geminiModelSelect.value = savedModel;
+          } else {
+            geminiModelSelect.value = 'custom';
+            customModelInput.value = savedModel;
+            customModelWrap.style.display = 'block';
+          }
+        }
+        updateApiStatus(Boolean(savedKey));
+      } catch (e) {}
+
+      toggleKeyBtn.addEventListener('click', () => {
+        const isPwd = apiKeyInput.type === 'password';
+        apiKeyInput.type = isPwd ? 'text' : 'password';
+        toggleKeyBtn.textContent = isPwd ? 'छिपाएँ' : 'दिखाएँ';
+      });
+
+      geminiModelSelect.addEventListener('change', () => {
+        customModelWrap.style.display = geminiModelSelect.value === 'custom' ? 'block' : 'none';
+        try { localStorage.setItem(STORAGE_MODEL_KEY, getSelectedModelId()); } catch (e) {}
+        updateApiStatus(Boolean(apiKeyInput.value.trim()));
+      });
+
+      document.getElementById('btnSaveApi').addEventListener('click', () => {
+        const key = apiKeyInput.value.trim();
+        const model = getSelectedModelId();
+        try {
+          if (key) {
+            localStorage.setItem(STORAGE_API_KEY, key);
+          } else {
+            localStorage.removeItem(STORAGE_API_KEY);
+          }
+          localStorage.setItem(STORAGE_MODEL_KEY, model);
+        } catch (e) {}
+        updateApiStatus(Boolean(key));
+        showToast(key ? 'API Key व मॉडल सेव हो गया ✅' : 'API Key हटा दी गई');
+      });
+
+      // IO selection updates officer rank & name inside the editable page
+      ioSelect.addEventListener('change', () => {
+        const val = ioSelect.value;
+        const rankEl = document.getElementById('f_officer_rank');
+        const nameEl = document.getElementById('f_officer_name');
+        if (!rankEl || !nameEl) {
+          showToast('कस्टम पेज पर नाम सीधे एडिट करें');
+          return;
+        }
+        if (val === '|') {
+          rankEl.textContent = '';
+          nameEl.textContent = '';
+        } else {
+          const parts = val.split('|');
+          rankEl.textContent = parts[0] || '';
+          nameEl.textContent = parts[1] || '';
+        }
+        saveAutoDraft();
+      });
+
+      // Formatting toolbar (B / I / U / Font Size)
+      document.querySelectorAll('.fmt-btn[data-cmd]').forEach(btn => {
+        btn.addEventListener('mousedown', e => e.preventDefault());
+        btn.addEventListener('click', () => {
+          document.execCommand(btn.getAttribute('data-cmd'), false, null);
+          saveAutoDraft();
+        });
+      });
+
+      document.getElementById('btnFontDec').addEventListener('click', () => {
+        currentFontSize = Math.max(13, currentFontSize - 1);
+        applicationForm.style.fontSize = currentFontSize + 'px';
+        showToast('फ़ॉन्ट साइज़: ' + currentFontSize + 'px');
+      });
+
+      document.getElementById('btnFontInc').addEventListener('click', () => {
+        currentFontSize = Math.min(24, currentFontSize + 1);
+        applicationForm.style.fontSize = currentFontSize + 'px';
+        showToast('फ़ॉन्ट साइज़: ' + currentFontSize + 'px');
+      });
+
+      // Mobile toolkit toggle
+      document.getElementById('toggleToolkitBtn').addEventListener('click', () => {
+        sidebarPanel.classList.toggle('mobile-collapsed');
+      });
+
+      function triggerPrint() {
+        if (window.AndroidBridge && typeof window.AndroidBridge.printPage === 'function') {
+          window.AndroidBridge.printPage();
+        } else {
+          window.print();
+        }
+      }
+
+      document.getElementById('btnPrint').addEventListener('click', triggerPrint);
+      document.getElementById('mobilePrintBtn').addEventListener('click', triggerPrint);
+
+      // Confirm modal helper
+      const confirmModal = document.getElementById('confirmModal');
+      function openConfirm(title, msg, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMsg').textContent = msg;
+        pendingConfirmAction = onConfirm;
+        confirmModal.classList.add('open');
+      }
+      function closeConfirm() {
+        confirmModal.classList.remove('open');
+        pendingConfirmAction = null;
+      }
+      document.getElementById('closeConfirmModal').addEventListener('click', closeConfirm);
+      document.getElementById('cancelConfirmBtn').addEventListener('click', closeConfirm);
+      document.getElementById('okConfirmBtn').addEventListener('click', () => {
+        const fn = pendingConfirmAction;
+        closeConfirm();
+        if (fn) fn();
+      });
+
+      // Reset Form
+      document.getElementById('btnClearForm').addEventListener('click', () => {
+        openConfirm(
+          'फॉर्म रीसेट करें?',
+          'क्या आप पूरे पेज को डिफ़ॉल्ट खाली फॉर्मेट में रीसेट करना चाहते हैं?',
+          () => {
+            applicationForm.innerHTML = buildDefaultTemplateHtml();
+            saveAutoDraft();
+            showToast('फॉर्म रीसेट हो गया');
+          }
+        );
+      });
+
+      // Multi-Project Save & Load (Saves FULL edited HTML!)
+      function getSavedProjects() {
+        try {
+          const raw = localStorage.getItem(STORAGE_PROJECTS_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function persistProjects(obj) {
+        try {
+          localStorage.setItem(STORAGE_PROJECTS_KEY, JSON.stringify(obj));
+        } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderProjects() {
+        const container = document.getElementById('savedProjectsContainer');
+        const projects = getSavedProjects();
+        const keys = Object.keys(projects).sort((a, b) => Number(b) - Number(a));
+        if (!keys.length) {
+          container.innerHTML = '<div style="font-size:0.72rem; color:#94a3b8; text-align:center; padding:8px 0;">कोई प्रोजेक्ट सेव नहीं है</div>';
+          return;
+        }
+        container.innerHTML = keys.map(key => `
+          <div class="proj-row">
+            <div class="proj-name" data-load-proj="${key}" title="लोड करने के लिए क्लिक करें">📄 ${escapeHtml(projects[key].name)}</div>
+            <button type="button" class="proj-del" data-del-proj="${key}" aria-label="डिलीट करें">&times;</button>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('savedProjectsContainer').addEventListener('click', (e) => {
+        const loadEl = e.target.closest('[data-load-proj]');
+        if (loadEl) {
+          const id = loadEl.getAttribute('data-load-proj');
+          const projects = getSavedProjects();
+          if (projects[id]) {
+            applicationForm.innerHTML = projects[id].html;
+            saveAutoDraft();
+            showToast('प्रोजेक्ट लोड किया गया: ' + projects[id].name);
+          }
+          return;
+        }
+        const delEl = e.target.closest('[data-del-proj]');
+        if (delEl) {
+          const id = delEl.getAttribute('data-del-proj');
+          openConfirm('प्रोजेक्ट डिलीट करें?', 'क्या आप इस सहेजे गए प्रोजेक्ट को हटाना चाहते हैं?', () => {
+            const projects = getSavedProjects();
+            delete projects[id];
+            persistProjects(projects);
+            renderProjects();
+            showToast('प्रोजेक्ट हटाया गया');
+          });
+        }
+      });
+
+      const saveModal = document.getElementById('saveModal');
+      const projectNameInput = document.getElementById('projectNameInput');
+
+      document.getElementById('btnSaveProject').addEventListener('click', () => {
+        const kandEl = document.getElementById('f_kand');
+        const kand = kandEl ? (kandEl.textContent.trim() || 'अज्ञात') : 'दस्तावेज़';
+        projectNameInput.value = `कांड सं-${kand} (${getTodayFormatted()})`;
+        saveModal.classList.add('open');
+        setTimeout(() => projectNameInput.focus(), 50);
+      });
+
+      document.getElementById('closeSaveModal').addEventListener('click', () => saveModal.classList.remove('open'));
+      document.getElementById('cancelSaveBtn').addEventListener('click', () => saveModal.classList.remove('open'));
+
+      document.getElementById('confirmSaveBtn').addEventListener('click', () => {
+        const name = projectNameInput.value.trim();
+        if (!name) return;
+        const projects = getSavedProjects();
+        projects[String(Date.now())] = {
+          name,
+          html: applicationForm.innerHTML
+        };
+        persistProjects(projects);
+        renderProjects();
+        saveModal.classList.remove('open');
+        showToast('प्रोजेक्ट सफलतापूर्वक सहेजा गया ✅');
+      });
+
+      // Install / APK Guide Modal
+      const guideModal = document.getElementById('guideModal');
+      document.getElementById('btnInstallGuide').addEventListener('click', () => guideModal.classList.add('open'));
+      document.getElementById('closeGuideModal').addEventListener('click', () => guideModal.classList.remove('open'));
+      document.getElementById('okGuideBtn').addEventListener('click', () => guideModal.classList.remove('open'));
+      guideModal.addEventListener('click', e => { if (e.target === guideModal) guideModal.classList.remove('open'); });
+
+      // --- AI Camera / Photo / PDF / TXT Upload & Gemini 3.5 Flash Lite+ Extraction ---
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const res = String(reader.result || '');
+            const idx = res.indexOf(',');
+            resolve(idx !== -1 ? res.slice(idx + 1) : res);
+          };
+          reader.onerror = () => reject(new Error('फाइल पढ़ने में त्रुटि हुई'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function normalizeSingleSpace(v) {
+        return String(v || '').replace(/[\u00A0\u2007\u202F]/g, ' ').replace(/\s+/g, ' ').trim();
+      }
+
+      function ensureFieldsPresent() {
+        if (!document.getElementById('f_kand')) {
+          applicationForm.innerHTML = buildDefaultTemplateHtml();
+        }
+      }
+
+      function applyExtractedData(data, fileName) {
+        ensureFieldsPresent();
+        const map = {
+          f_kand: data.kand,
+          f_year: data.year,
+          f_date: data.date,
+          f_dhara: data.dhara,
+          f_cd_from: data.cd_from,
+          f_cd_to: data.cd_to,
+          f_page_from: data.page_from,
+          f_page_to: data.page_to,
+          f_chargesheet_no: data.chargesheet_no,
+          f_chargesheet_date: data.chargesheet_date
+        };
+
+        Object.keys(map).forEach(id => {
+          const el = document.getElementById(id);
+          if (el && map[id] !== undefined && map[id] !== null) {
+            el.textContent = normalizeSingleSpace(map[id]);
+          }
+        });
+
+        let totalPages = normalizeSingleSpace(data.total_pages);
+        if (!totalPages) {
+          const pf = parseInt(data.page_from, 10);
+          const pt = parseInt(data.page_to, 10);
+          if (!isNaN(pf) && !isNaN(pt) && pt >= pf) {
+            totalPages = String(pt - pf + 1);
+          }
+        }
+        const totalEl = document.getElementById('f_total_pages');
+        if (totalEl && totalPages) totalEl.textContent = totalPages;
+
+        const bottomDateEl = document.getElementById('f_bottom_date');
+        if (bottomDateEl && !bottomDateEl.textContent.trim()) {
+          bottomDateEl.textContent = getTodayFormatted();
+        }
+
+        saveAutoDraft();
+        showToast(`✅ '${fileName}' से डेटा भर दिया गया!`);
+      }
+
+      async function processUploadedFile(file) {
+        if (!file) return;
+        const apiKey = apiKeyInput.value.trim();
+        if (!apiKey) {
+          showToast('⚠️ कृपया पहले Gemini API Key डालकर सेव करें');
+          apiKeyInput.focus();
+          return;
+        }
+        if (file.size > 18 * 1024 * 1024) {
+          showToast('⚠️ फाइल 18 MB से बड़ी है, कृपया छोटी फाइल चुनें');
+          return;
+        }
+
+        const modelId = getSelectedModelId();
+        try {
+          localStorage.setItem(STORAGE_API_KEY, apiKey);
+          localStorage.setItem(STORAGE_MODEL_KEY, modelId);
+        } catch (e) {}
+        updateApiStatus(true);
+
+        toggleOverlay(true, `${modelId} दस्तावेज़ पढ़ रहा है...`);
+
+        try {
+          const promptText = `Extract the following details from this Hindi/English Police Case Diary or FIR document.
+Respond strictly with a single JSON object (no markdown fences):
+- "kand": Case number / कांड संख्या (e.g., "342")
+- "year": Year of case / वर्ष (e.g., "26" or "2026")
+- "date": Date of Case / दिनांक (e.g., "15/07/2026")
+- "dhara": Sections / धारा (e.g., "137(2)/140(3)")
+- "cd_from": Case Diary From Number / दैनिकी संख्या से (e.g., "01")
+- "cd_to": Case Diary To Number / दैनिकी संख्या तक (e.g., "05")
+- "page_from": Page Number From / पेज संख्या से (e.g., "01")
+- "page_to": Page Number To / पेज संख्या तक (e.g., "12")
+- "total_pages": Total Pages / कुल पेज (e.g., "12")
+- "chargesheet_no": Chargesheet or Final Report Number / आरोप पत्र या अंतिम प्रतिवेदन संख्या
+- "chargesheet_date": Chargesheet or Final Report Date / आरोप पत्र या अंतिम प्रतिवेदन दिनांक
+If a value is not found, return "".`;
+
+          let parts = [];
+          if (file.name.toLowerCase().endsWith('.txt') || file.type === 'text/plain') {
+            const text = await file.text();
+            parts = [{ text: promptText + '\n\nDocument Text:\n' + text }];
+          } else {
+            const b64 = await fileToBase64(file);
+            const mime = file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg');
+            parts = [
+              { text: promptText },
+              { inline_data: { mime_type: mime, data: b64 } }
+            ];
+          }
+
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: {
+                temperature: 0.1,
+                responseMimeType: 'application/json'
+              }
+            })
+          });
+
+          const data = await resp.json();
+          if (!resp.ok) {
+            const errMsg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + resp.status);
+            throw new Error(errMsg);
+          }
+
+          const rawText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+            ? data.candidates[0].content.parts.map(p => p.text || '').join('\n').trim()
+            : '';
+
+          const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+          const match = cleaned.match(/\{[\s\S]*\}/);
+          if (!match) {
+            throw new Error('AI से सही JSON डेटा प्राप्त नहीं हुआ');
+          }
+
+          const extracted = JSON.parse(match[0]);
+          applyExtractedData(extracted, file.name);
+        } catch (err) {
+          showToast('❌ AI त्रुटि: ' + (err.message || 'कनेक्शन विफल'));
+        } finally {
+          toggleOverlay(false);
+        }
+      }
+
+      ['aiCameraInput', 'aiPhotoInput', 'aiPdfInput'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('change', function () {
+          const f = this.files && this.files[0];
+          this.value = '';
+          if (f) processUploadedFile(f);
+        });
+      });
+
+      renderProjects();
+    })();
+  </script>
+</body>
+</html>

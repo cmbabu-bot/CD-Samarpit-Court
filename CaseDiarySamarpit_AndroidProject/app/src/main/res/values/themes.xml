@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.CaseDiarySamarpit" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#0f2557</item>
+        <item name="colorPrimaryDark">#0b193d</item>
+        <item name="colorAccent">#f59e0b</item>
+    </style>
+</resources>
